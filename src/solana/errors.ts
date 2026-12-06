@@ -9,6 +9,7 @@ export type AppErrorCode =
   | 'wallet-sign-failed'
   | 'insufficient-funds'
   | 'blockhash-expired'
+  | 'unconfirmed'
   | 'simulation-failed'
   | 'rpc-unavailable'
   | 'account-frozen'

@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Reclaim the SOL locked in empty Solana token accounts. Close them in one signature for a 0.87% fee, the lowest of the reclaim services we compared. Non-custodial, open source." />
+    <meta name="description" content="Recover the rent in your empty Solana token accounts for 0.87%, less than Solana Tracker, Sol Incinerator or Claim Your Sol charge (compared 2026-12-06). One signature, non-custodial, open source." />
     <title>SOLBurner — Reclaim Solana rent from empty token accounts (0.87% fee)</title>
 
     <!-- Open Graph / social preview -->
@@ -39,7 +39,7 @@
         "operatingSystem": "Web",
         "description": "Non-custodial tool that closes empty Solana token accounts and returns their rent deposit to your wallet.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "0.87% service fee on the SOL recovered" },
-        "sameAs": ["https://x.com/solburnerapp", "https://github.com/DegenPotato/solburner"]
+        "sameAs": ["https://x.com/solburnerapp", "https://github.com/Sniff-Protocol/solburner"]
       }
     </script>
     <!-- Brand signals for the query "solburner" (GSC 2026-10-15: avg position 8.3 on our own name) -->
@@ -59,7 +59,7 @@
         "name": "SOLBurner",
         "url": "https://solburner.claims/",
         "logo": "https://solburner.claims/icon-192.png",
-        "sameAs": ["https://x.com/solburnerapp", "https://github.com/DegenPotato/solburner"]
+        "sameAs": ["https://x.com/solburnerapp", "https://github.com/Sniff-Protocol/solburner"]
       }
     </script>
   </head>
@@ -73,16 +73,17 @@
       <main style="max-width:760px;margin:0 auto;padding:48px 16px;font-family:system-ui,sans-serif;color:#e9f2ec;background:#080b09;line-height:1.55">
         <h1>SOLBurner: reclaim the SOL locked in your empty token accounts</h1>
         <p>Every Solana token account holds a rent deposit: about 0.0015 SOL for one opened today, about 0.002 SOL for an older one. When its balance reaches zero the account stays open and the deposit stays locked. SOLBurner finds those accounts and closes them in one signature, returning the SOL to your wallet. Non-custodial: you sign every transaction, and recovered SOL goes straight to you.</p>
-        <p><a href="/app" style="color:#7cf2a4">Launch the app</a> · <a href="https://github.com/DegenPotato/solburner" style="color:#7cf2a4">Read the source</a></p>
+        <p><a href="/app" style="color:#7cf2a4">Launch the app</a> · <a href="https://github.com/Sniff-Protocol/solburner" style="color:#7cf2a4">Read the source</a></p>
 
         <h2>What reclaim tools charge</h2>
-        <p>Each fee in the tool's own words, from its own site, checked 2026-10-12. Every option also pays Solana's network fee.</p>
+        <p>Each fee in the tool's own words, from its own site, checked 2026-12-06. Every option also pays Solana's network fee.</p>
         <table>
           <tr><th align="left">Option</th><th align="left">What it says it charges</th><th align="left">Effective fee</th></tr>
           <tr><td>Closing them yourself</td><td>No fee. Solana's documented close-account operation, one account at a time.</td><td>0%</td></tr>
           <tr><td>SOLBurner (this site)</td><td>0.87% service fee on the SOL recovered, shown before you sign.</td><td>0.87%</td></tr>
+          <tr><td>Solana Tracker (Refund SOL)</td><td>“The fee is 1% of the rent you recover, never your balance”, taken from the rent reclaimed.</td><td>1%</td></tr>
           <tr><td>Sol Incinerator</td><td>“about 0.00004 SOL per standard token account and about 0.00007 SOL per Token-2022 account”, taken from the rent reclaimed.</td><td>≈2.0–2.7% (standard, older to newer accounts) · ≈4.6% (Token-2022)</td></tr>
-          <tr><td>Claim Your Sol</td><td>“a 5% donation is included from the recovered SOL”, plus “a small service fee” with no amount given. Measured on-chain (56 claims to their fee wallet, Oct 13, 2026): 4% on most, 5% on the rest, no second fee. 1% on the 1st of every month. Until May 2026 it was 20% (“we dropped from 20% to 5%”, their blog, May 22, 2026).</td><td>4–5% measured (1% on the 1st)</td></tr>
+          <tr><td>Claim Your Sol</td><td>“a 5% donation is included from the recovered SOL”, plus “a small service fee” with no amount given. Measured on-chain (56 claims to their fee wallet, Oct 13, 2026): 4% on most, 5% on the rest, no second fee. Their blog announces a “Monthly 1% fee day: one day per month”. Until May 2026 it was 20% (“we dropped from 20% to 5%”, their blog, May 22, 2026).</td><td>4–5% measured (1% one day a month)</td></tr>
         </table>
 
         <h2>Questions</h2>

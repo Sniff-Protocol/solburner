@@ -4,6 +4,7 @@
  * in the matching theme under `src/theme/themes`.
  */
 
+import { FEES_CHECKED } from '@/content/feeComparison';
 import type { BrandConfig, BrandId } from './types';
 
 /**
@@ -11,8 +12,10 @@ import type { BrandConfig, BrandId } from './types';
  * connecting tool should let people read what it signs instead of trusting it.
  * The placeholder socials that used to sit here (x.com, discord.com, github.com)
  * were dead links in production, which reads exactly like a throwaway dapp.
+ * The public mirror lives in the Sniff-Protocol organisation (it was first
+ * published under DegenPotato/solburner, which now only redirects there).
  */
-const SOURCE_URL = 'https://github.com/DegenPotato/solburner';
+const SOURCE_URL = 'https://github.com/Sniff-Protocol/solburner';
 
 /** solburner.claims' own X account (created 2026-10-13). Only the SOLBurner brand links it. */
 const X_URL = 'https://x.com/solburnerapp';
@@ -33,8 +36,8 @@ const BRANDS: Record<BrandId, BrandConfig> = {
     id: 'degen',
     name: 'SOLBurner',
     tagline: 'Burn the junk. Stack the SOL.',
-    description:
-      'Your wallet is full of dead accounts paying rent for nothing. Torch them, claim your SOL back, and keep more of it than anywhere else.',
+    // The comparison set and its date come from the fee table below the hero, so the claim cannot outlive a re-check.
+    description: `Your wallet is full of dead accounts paying rent for nothing. Torch them and claim your SOL back for a 0.87% fee, lower than Sol Incinerator, Claim Your Sol and Solana Tracker (each checked on its own site, ${FEES_CHECKED}).`,
     defaultTheme: 'degen',
     footerNote: 'gm. non-custodial. you sign, you win. ngmi if you leave rent on the table.',
     // Search engines show this title; it carries what people search for, the tagline stays on the page.

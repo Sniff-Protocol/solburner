@@ -9,7 +9,7 @@
  * Converted against the mainnet rent deposit
  * (1,488,440 lamports standard / 1,513,840 Token-2022 on the checked date).
  */
-export const FEES_CHECKED = '2026-10-12';
+export const FEES_CHECKED = '2026-12-06';
 
 export interface FeeRow {
   name: string;
@@ -34,6 +34,12 @@ export const FEE_ROWS: FeeRow[] = [
     ours: true,
   },
   {
+    name: 'Solana Tracker (Refund SOL)',
+    url: 'https://www.solanatracker.io/refund-sol',
+    stated: '“The fee is 1% of the rent you recover, never your balance”, taken from the rent reclaimed.',
+    effective: '1%',
+  },
+  {
     name: 'Sol Incinerator',
     url: 'https://sol-incinerator.com/',
     stated:
@@ -44,8 +50,8 @@ export const FEE_ROWS: FeeRow[] = [
     name: 'Claim Your Sol',
     url: 'https://claimyoursol.com/',
     stated:
-      '“a 5% donation is included from the recovered SOL”, plus “a small service fee” with no amount given. Measured on-chain (56 claims to their fee wallet, Oct 13, 2026): 4% on most, 5% on the rest, no second fee. 1% on the 1st of every month. Until May 2026 it was 20% (“we dropped from 20% to 5%”, their blog, May 22, 2026).',
-    effective: '4–5% measured (1% on the 1st)',
+      '“a 5% donation is included from the recovered SOL”, plus “a small service fee” with no amount given. Measured on-chain (56 claims to their fee wallet, Oct 13, 2026): 4% on most, 5% on the rest, no second fee. Their blog announces a “Monthly 1% fee day: one day per month”. Until May 2026 it was 20% (“we dropped from 20% to 5%”, their blog, May 22, 2026).',
+    effective: '4–5% measured (1% one day a month)',
   },
 ];
 

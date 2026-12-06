@@ -295,6 +295,12 @@ export function RecoveryProvider({ children }: { children: ReactNode }) {
 
       const report = await executePlan(rpc, wallet, transactions, {
         onProgress: ({ index, total }) => dispatch({ type: 'exec/progress', current: index + 1, total }),
+        onReapprove: ({ transactions: count }) =>
+          notify({
+            kind: 'warning',
+            title: 'Approve again',
+            message: `That approval took longer than the network accepts, so nothing was sent or charged. Approve the next request (${count} transaction${count === 1 ? '' : 's'}) to continue.`,
+          }),
       });
       dispatch({ type: 'exec/success', report });
 
