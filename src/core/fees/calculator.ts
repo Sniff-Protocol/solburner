@@ -73,6 +73,32 @@ export function computeFee({ grossLamports, config, includeComparison = true }: 
   };
 }
 
+/**
+ * Split `total` across parts in proportion to their weights, exactly: the shares
+ * always sum to `total`, and a part with weight `w` never gets more than
+ * `ceil(total * w / sum)`. Cumulative floor allocation, so no lamport is lost or
+ * invented by rounding each part on its own.
+ *
+ * Used to give every transaction of a plan the share of the service fee that its
+ * OWN reclaimed rent earns (see `transactions/builder.ts`): a transaction that
+ * never lands then takes its fee with it. Because the fee never exceeds the
+ * gross, a transaction's share never exceeds the rent that transaction returns.
+ */
+export function allocateProportionally(total: bigint, weights: readonly bigint[]): bigint[] {
+  const positive = weights.map((w) => (w > 0n ? w : 0n));
+  const sum = positive.reduce((a, w) => a + w, 0n);
+  if (total <= 0n || sum <= 0n) return weights.map(() => 0n);
+  let cumulative = 0n;
+  let given = 0n;
+  return positive.map((w) => {
+    cumulative += w;
+    const upTo = (total * cumulative) / sum;
+    const share = upTo - given;
+    given = upTo;
+    return share;
+  });
+}
+
 function buildComparison(gross: bigint, fee: bigint, benchmarkRate: number): FeeComparison {
   const benchmarkFee = applyRate(gross, benchmarkRate);
   const savings = benchmarkFee > fee ? benchmarkFee - fee : 0n;

@@ -33,11 +33,32 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "SOLBurner",
+        "alternateName": ["Solburner", "SOL Burner", "solburner.claims"],
         "url": "https://solburner.claims/",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
         "description": "Non-custodial tool that closes empty Solana token accounts and returns their rent deposit to your wallet.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "0.87% service fee on the SOL recovered" },
+        "sameAs": ["https://x.com/solburnerapp", "https://github.com/DegenPotato/solburner"]
+      }
+    </script>
+    <!-- Brand signals for the query "solburner" (GSC 2026-10-15: avg position 8.3 on our own name) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "SOLBurner",
+        "alternateName": ["Solburner", "SOL Burner"],
+        "url": "https://solburner.claims/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "SOLBurner",
+        "url": "https://solburner.claims/",
+        "logo": "https://solburner.claims/icon-192.png",
         "sameAs": ["https://x.com/solburnerapp", "https://github.com/DegenPotato/solburner"]
       }
     </script>
@@ -50,7 +71,7 @@
     -->
     <div id="root">
       <main style="max-width:760px;margin:0 auto;padding:48px 16px;font-family:system-ui,sans-serif;color:#e9f2ec;background:#080b09;line-height:1.55">
-        <h1>Reclaim the SOL locked in your empty token accounts</h1>
+        <h1>SOLBurner: reclaim the SOL locked in your empty token accounts</h1>
         <p>Every Solana token account holds a rent deposit: about 0.0015 SOL for one opened today, about 0.002 SOL for an older one. When its balance reaches zero the account stays open and the deposit stays locked. SOLBurner finds those accounts and closes them in one signature, returning the SOL to your wallet. Non-custodial: you sign every transaction, and recovered SOL goes straight to you.</p>
         <p><a href="/app" style="color:#7cf2a4">Launch the app</a> · <a href="https://github.com/DegenPotato/solburner" style="color:#7cf2a4">Read the source</a></p>
 

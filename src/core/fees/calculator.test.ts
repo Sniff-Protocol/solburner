@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FeeConfig } from '@/config/types';
 import { LAMPORTS_PER_SOL } from '@/utils/lamports';
-import { applyRate, computeFee } from './calculator';
+import { allocateProportionally, applyRate, computeFee } from './calculator';
 
 const recipient = '11111111111111111111111111111111';
 
@@ -98,5 +98,41 @@ describe('computeFee', () => {
       includeComparison: false,
     });
     expect(result.comparison).toBeNull();
+  });
+});
+
+describe('allocateProportionally', () => {
+  const sum = (xs: bigint[]) => xs.reduce((a, b) => a + b, 0n);
+
+  it('always sums to the total, whatever the rounding', () => {
+    for (const total of [1n, 7n, 100n, 5_788_394n]) {
+      for (const weights of [[1n, 1n, 1n], [3n, 5n, 11n, 2n], [2_039_280n, 1_488_440n, 7n], Array.from({ length: 90 }, (_, i) => BigInt(1_000 + i))]) {
+        expect(sum(allocateProportionally(total, weights))).toBe(total);
+      }
+    }
+  });
+
+  it('gives each part its proportional share, within one lamport', () => {
+    const weights = [7_442_200n, 7_442_200n, 2_976_880n];
+    const shares = allocateProportionally(155_497n, weights);
+    const total = sum(weights);
+    shares.forEach((share, i) => {
+      const exact = (155_497 * Number(weights[i])) / Number(total);
+      expect(Math.abs(Number(share) - exact)).toBeLessThan(1);
+    });
+  });
+
+  it('never gives a part more than its weight when the total does not exceed the sum', () => {
+    const weights = [5n, 1n, 9n, 3n];
+    for (let total = 0n; total <= 18n; total++) {
+      allocateProportionally(total, weights).forEach((share, i) => expect(share).toBeLessThanOrEqual(weights[i]!));
+    }
+  });
+
+  it('returns zeros for nothing to split, and ignores non-positive weights', () => {
+    expect(allocateProportionally(0n, [1n, 2n])).toEqual([0n, 0n]);
+    expect(allocateProportionally(10n, [0n, 0n])).toEqual([0n, 0n]);
+    expect(allocateProportionally(10n, [])).toEqual([]);
+    expect(allocateProportionally(10n, [0n, 5n, -3n])).toEqual([0n, 10n, 0n]);
   });
 });

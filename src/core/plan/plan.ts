@@ -34,10 +34,9 @@ export const MAX_TRANSACTION_BYTES = 1232;
 const TX_OVERHEAD_BYTES = 240;
 
 /**
- * The final transaction also carries the service-fee transfer(s): the System
- * program key plus up to two recipient keys and their transfer instructions.
- * Reserved on every transaction's budget so packing needn't know which group is
- * last (costs at most a little extra splitting; never an over-limit tx).
+ * Every transaction carries its own service-fee transfer(s), the fee for that
+ * transaction's accounts only: the System program key plus up to two recipient
+ * keys and their transfer instructions. Reserved on every transaction's budget.
  */
 const FEE_TRANSFER_BYTES = 140;
 
@@ -169,7 +168,7 @@ export function estimateNetworkFeeLamports(
 /**
  * Pack accounts into transaction-sized groups by estimated serialized bytes,
  * keeping each group safely under Solana's 1232-byte limit. Returns the grouped
- * accounts; the builder appends a single fee transfer to the final group.
+ * accounts; the builder appends each group's own fee transfer to its transaction.
  */
 export function packIntoTransactions(accounts: readonly DiscoveredAccount[]): DiscoveredAccount[][] {
   const groups: DiscoveredAccount[][] = [];

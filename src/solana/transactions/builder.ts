@@ -3,10 +3,19 @@
  * legacy transactions.
  *
  * Packing matches `core/plan` exactly. Each account contributes a `close` (and a
- * preceding `burn` when it still holds a balance). The single service-fee
- * transfer — split between platform and referral recipients per the fee engine —
- * is appended to the **last** transaction, after that transaction's closes have
- * credited rent back to the owner.
+ * preceding `burn` when it still holds a balance).
+ *
+ * The service fee is charged **per transaction**: every transaction carries the
+ * share of the plan's fee that its own accounts' rent earns, appended after that
+ * transaction's closes have credited the rent back to the owner. So the fee is
+ * atomic with the work it pays for — a transaction that never lands charges
+ * nothing — and the shares add up to exactly the fee the preview showed.
+ *
+ * Until 2026-11-29 the whole plan's fee rode on the LAST transaction. When
+ * earlier transactions did not land the user still paid for all of them: on
+ * 2026-11-03 a wallet paid 0.005789 SOL (the fee of a ~0.665 SOL plan) on a
+ * cleanup of which only 0.069955 SOL landed, and its last transaction paid more
+ * in fee than it reclaimed.
  */
 
 import {
@@ -21,7 +30,9 @@ import {
   createHarvestWithheldTokensToMintInstruction,
 } from '@solana/spl-token';
 import type { CleanupPlan, DiscoveredAccount } from '@/core/types';
+import { allocateProportionally } from '@/core/fees/calculator';
 import { estimateGroupComputeUnits, packIntoTransactions } from '@/core/plan/plan';
+import { sumRent } from '@/core/rent/rent';
 import { DEFAULT_PRIORITY_FEE_MICROLAMPORTS, tokenProgramId } from '../constants';
 import { buildPumpRewardInstructions } from '../pump/rewards';
 
@@ -35,7 +46,7 @@ export interface BuiltTransaction {
   transaction: Transaction;
   /** Accounts whose recovery actions are included in this transaction. */
   accounts: DiscoveredAccount[];
-  /** Fee transfers attached to this transaction (only the last one has any). */
+  /** Fee transfers attached to this transaction: the fee for THESE accounts only. */
   feeTransfers: FeeTransferTarget[];
 }
 
@@ -75,19 +86,32 @@ function appendAccountInstructions(tx: Transaction, owner: PublicKey, account: D
   tx.add(createCloseAccountInstruction(accountPk, owner, owner, [], programId));
 }
 
-/** Resolve the fee breakdown into concrete transfer targets. */
-function resolveFeeTransfers(input: BuildTransactionsInput): FeeTransferTarget[] {
+/**
+ * Resolve the plan's fee into transfer targets PER TRANSACTION. Each group gets
+ * the share of the fee its own rent earns (`allocateProportionally`), then that
+ * share is split between the platform and the referrer the same exact way. Over
+ * all groups the transfers sum to `plan.fee.platformLamports` and
+ * `plan.fee.referralLamports`; within a group they never exceed its rent.
+ */
+function resolveFeeTransfers(input: BuildTransactionsInput, groups: readonly DiscoveredAccount[][]): FeeTransferTarget[][] {
   const { plan, feeRecipient, referralRecipient } = input;
-  const transfers: FeeTransferTarget[] = [];
   const { platformLamports, referralLamports } = plan.fee;
 
-  if (feeRecipient && platformLamports > 0n) {
-    transfers.push({ recipient: new PublicKey(feeRecipient), lamports: platformLamports, kind: 'platform' });
-  }
-  if (referralRecipient && referralLamports > 0n) {
-    transfers.push({ recipient: new PublicKey(referralRecipient), lamports: referralLamports, kind: 'referral' });
-  }
-  return transfers;
+  const feePerGroup = allocateProportionally(platformLamports + referralLamports, groups.map((group) => sumRent(group)));
+  const referralPerGroup = allocateProportionally(referralLamports, feePerGroup);
+
+  return groups.map((_, index) => {
+    const referral = referralPerGroup[index] ?? 0n;
+    const platform = (feePerGroup[index] ?? 0n) - referral;
+    const transfers: FeeTransferTarget[] = [];
+    if (feeRecipient && platform > 0n) {
+      transfers.push({ recipient: new PublicKey(feeRecipient), lamports: platform, kind: 'platform' });
+    }
+    if (referralRecipient && referral > 0n) {
+      transfers.push({ recipient: new PublicKey(referralRecipient), lamports: referral, kind: 'referral' });
+    }
+    return transfers;
+  });
 }
 
 /**
@@ -99,7 +123,7 @@ export function buildCleanupTransactions(input: BuildTransactionsInput): BuiltTr
   if (plan.accounts.length === 0) return [];
 
   const groups = packIntoTransactions(plan.accounts);
-  const feeTransfers = resolveFeeTransfers(input);
+  const feeTransfers = resolveFeeTransfers(input, groups);
   const built: BuiltTransaction[] = [];
 
   groups.forEach((group, index) => {
@@ -116,8 +140,8 @@ export function buildCleanupTransactions(input: BuildTransactionsInput): BuiltTr
 
     for (const account of group) appendAccountInstructions(tx, owner, account);
 
-    const isLast = index === groups.length - 1;
-    const attached = isLast ? feeTransfers : [];
+    // This transaction's own fee, after its closes have credited the rent.
+    const attached = feeTransfers[index] ?? [];
     for (const transfer of attached) {
       tx.add(
         SystemProgram.transfer({

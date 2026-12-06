@@ -113,6 +113,24 @@ describe('executePlan', () => {
     expect(report.recoveredLamports).toBe(4000n);
   });
 
+  it('counts the service fee of confirmed transactions only (each one carries its own)', async () => {
+    // Regression 2026-11-03 (a mainnet cleanup): the fee used to ride on the plan's
+    // last transaction, so a wallet whose earlier transactions never landed paid for
+    // all of them. Each transaction now carries its own fee; one that fails takes
+    // its fee with it, and the report shows only what was really charged.
+    const rpc = makeRpc({ sendFailTag: 'a' });
+    const { wallet } = makeWallet();
+    const withFee = (tag: string, rent: bigint, fee: bigint): BuiltTransaction => ({
+      ...bt(tag, rent),
+      feeTransfers: [{ recipient: PublicKey.unique(), lamports: fee, kind: 'platform' }],
+    });
+    const built = [withFee('a', 100_000n, 870n), withFee('b', 200_000n, 1_740n), withFee('c', 300_000n, 2_610n)];
+    const report = await executePlan(rpc as any, wallet as any, built);
+    expect(report.failedCount).toBe(1);
+    expect(report.recoveredLamports).toBe(500_000n);
+    expect(report.feeLamports).toBe(4_350n);
+  });
+
   it('treats a confirmTransaction false-negative as success when the signature actually landed', async () => {
     // Regression test: confirmTransaction can report "expired"/throw due to a
     // timing race even though the transaction is already on-chain. If

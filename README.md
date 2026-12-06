@@ -31,7 +31,7 @@ your wallet shows you before you sign.
 | Pump.fun `close_user_volume_accumulator` | `src/solana/pump/rewards.ts` | Closes your Pump.fun volume account and returns its rent **to your own wallet** |
 | `CreateIdempotent` (associated token account) | `src/solana/pump/rewards.ts` | Pump.fun AMM cashback only: opens a temporary wrapped-SOL account **owned by you** to receive the claim; it is closed back to you in the same transaction |
 | `ComputeBudget` (limit and price) | `src/solana/transactions/builder.ts` | Sets the transaction's compute limit and priority fee, as most Solana apps do |
-| `SystemProgram.transfer` | `src/solana/transactions/builder.ts` | The service fee, attached to the last transaction of a batch. If a referral split is configured, the same fee is split across two transfers; the total stays 0.87% |
+| `SystemProgram.transfer` | `src/solana/transactions/builder.ts` | The service fee. Every transaction carries the fee for **its own accounts only**, paid out of the rent its own closes return, so a transaction that never lands charges nothing. If a referral split is configured, each transaction's fee is split across two transfers; the total stays 0.87% |
 
 The fee transfer is the only instruction that moves value away from you. There is no
 `approve`, no delegate, no `setAuthority`, no transfer of your tokens or NFTs to anyone.
@@ -39,6 +39,11 @@ The fee transfer is the only instruction that moves value away from you. There i
 *Correction, 2026-10-13: an earlier version of this table listed three instructions. It
 left out the Token-2022 harvest, the Pump.fun reward claims and the compute-budget
 instructions above. All of them were in the published code; the table was incomplete.*
+
+*Change, 2026-11-29: until then the whole fee rode on the last transaction of a cleanup,
+so when earlier transactions did not land, the fee still covered them. Each transaction
+now pays only for its own accounts (`allocateProportionally` in
+`src/core/fees/calculator.ts`).*
 
 **Non-custodial.** The app never holds your assets and never sees a private key. You sign
 every transaction in your own wallet, and recovered SOL lands directly in your wallet.
@@ -53,7 +58,7 @@ you to sign something that would fail.
 
 **How to verify, without trusting us.** In your wallet's transaction preview, you should see
 only `CloseAccount` / `Burn` instructions, SOL coming *in*, and one small outgoing fee
-transfer. If a preview ever shows tokens, NFTs or SOL leaving to an address you did not
+transfer per transaction (two if a referral split is configured). If a preview ever shows tokens, NFTs or SOL leaving to an address you did not
 expect, reject it — on this app or any other.
 
 **Being straight about the risks.** The domain is new, so it has no long public track
@@ -62,9 +67,9 @@ it is a reasonable thing to weigh — use a burner wallet, or close accounts you
 [Solana's documented close-account operation](https://solana.com/docs/tokens/basics/close-account),
 which costs nothing but takes one account at a time.
 
-**What this repo does not contain:** deployment and server configuration, which stays
-private, as it does for most hosted apps. Nothing here affects what the app does in your
-wallet.
+**What this repo does not contain:** deployment and server configuration and internal
+audit records, which stay private, as they do for most hosted apps. Nothing left out
+affects what the app does in your wallet. Last synced with the deployed app: 2026-12-06.
 
 ---
 
@@ -193,6 +198,10 @@ gross  = Σ rent of selected accounts
 fee    = clamp(gross × rate, min, max)   (0 if no recipient configured)
 net    = gross − fee
 ```
+
+The fee is then split across the cleanup's transactions in proportion to the rent each
+one returns (`allocateProportionally`): the shares add up to exactly the fee shown in the
+preview, and no transaction's share is larger than the rent it reclaims.
 
 ---
 

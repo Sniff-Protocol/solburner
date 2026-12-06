@@ -58,8 +58,8 @@ No React, no network, fully unit-tested. Amounts are integer `bigint` lamports.
   retry/backoff and automatic failover (`perform`).
 - **`scanner/scan.ts`** — discovers token accounts across both SPL programs using
   `getParsedTokenAccountsByOwner`, runs in parallel, tolerates partial failure.
-- **`transactions/builder.ts`** — assembles burn/close instructions + the single
-  fee transfer, packed into transaction-sized groups.
+- **`transactions/builder.ts`** — assembles burn/close instructions, packed into
+  transaction-sized groups, each with the fee transfer for its own accounts.
 - **`transactions/simulate.ts`** — pre-flight simulation with a fresh blockhash.
 - **`transactions/execute.ts`** — signs (one approval via `signAllTransactions`)
   and submits sequentially, confirming each before the next.
@@ -117,9 +117,10 @@ are produced by the same `computeFee` call path — they cannot drift.
   ([`utils/format.ts`](src/utils/format.ts)).
 - **One fee engine.** Eliminates the classic "preview says X, transaction does Y"
   class of bug by construction.
-- **Sequential, confirmed execution.** Later transactions carry the fee transfer
-  and rely on rent credited by earlier (already-confirmed) closes, so funds are
-  always available.
+- **A fee that is atomic with the work.** Every transaction carries the fee for
+  its own accounts and pays it out of the rent its own closes return. A
+  transaction that never lands charges nothing, and no transaction depends on
+  another having landed (changed 2026-11-29).
 - **Failover-first RPC.** A single flaky node never breaks a scan; reads retry and
   rotate endpoints.
 - **Config-frozen branding.** White-label deployments change `.env` + presets, never

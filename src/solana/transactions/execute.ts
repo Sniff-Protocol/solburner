@@ -1,8 +1,9 @@
 /**
- * Transaction executor. Signs the plan's transactions (one wallet approval when
- * the wallet supports `signAllTransactions`) and submits them sequentially,
- * confirming each before the next so later fee transfers always have the rent
- * credited by earlier closes.
+ * Transaction executor. Signs the plan's transactions (one wallet approval per
+ * batch when the wallet supports `signAllTransactions`) and submits each batch
+ * in parallel. Every transaction pays its own share of the service fee out of
+ * the rent its own closes return (see `builder.ts`), so no transaction depends
+ * on another having landed, and one that fails charges nothing.
  */
 
 import type { PublicKey, Transaction } from '@solana/web3.js';
@@ -233,8 +234,8 @@ async function submitOne(
 /**
  * Execute a built plan in blockhash-fresh batches. Independent close/burn
  * transactions do not abort each other — one bad account never blocks the rest.
- * The single service-fee transfer rides the final transaction, whose own closes
- * (plus rent from earlier confirmed batches) cover it.
+ * Each transaction carries the fee for its own accounts, so the report's
+ * `feeLamports` (confirmed transactions only) is exactly what was charged.
  */
 export async function executePlan(
   rpc: RpcClient,
