@@ -43,7 +43,8 @@ instructions above. All of them were in the published code; the table was incomp
 *Change, 2026-11-29: until then the whole fee rode on the last transaction of a cleanup,
 so when earlier transactions did not land, the fee still covered them. Each transaction
 now pays only for its own accounts (`allocateProportionally` in
-`src/core/fees/calculator.ts`).*
+`src/core/fees/calculator.ts`). The largest overcharge this caused, on 2026-11-03, was
+refunded in full.*
 
 **Non-custodial.** The app never holds your assets and never sees a private key. You sign
 every transaction in your own wallet, and recovered SOL lands directly in your wallet.
